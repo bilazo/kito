@@ -1,5 +1,11 @@
 # @bilazo/kito
 
+## 0.0.3
+
+### Patch Changes
+
+- fce6ca1: Disable initial inline tailwindcss classes like text- radius-...
+
 ## 0.0.2
 
 ### Patch Changes
