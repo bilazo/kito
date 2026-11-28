@@ -251,7 +251,7 @@ function renderFullDoc(components: LoadedComponent[]): string {
     'Import the stylesheet once near the app root:',
     '',
     '```tsx',
-    "import '@bilazo/kito/styles.css'",
+    "import '@bilazo/kito/styles/defaults.css'",
     '```',
     '',
     'All components are imported from subpaths:',

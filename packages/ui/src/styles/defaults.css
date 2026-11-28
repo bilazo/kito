@@ -26,11 +26,11 @@
    * Keep Tailwind's generated theme intentionally closed.
    * Kito defines its own design language.
    */
-  --color-*: initial;
+  /*--color-*: initial;
   --text-*: initial;
   --shadow-*: initial;
   --inset-shadow-*: initial;
-  --drop-shadow-*: initial;
+  --drop-shadow-*: initial;*/
 
   --color-white: #fff;
   --color-black: #000;
@@ -206,7 +206,7 @@
 }
 
 @theme inline {
-  --radius-*: initial;
+  /* --radius-*: initial; */
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
