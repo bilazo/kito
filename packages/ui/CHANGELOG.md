@@ -1,5 +1,11 @@
 # @bilazo/kito
 
+## 0.0.4
+
+### Patch Changes
+
+- f466fc8: Fix rtl placeholder
+
 ## 0.0.3
 
 ### Patch Changes
