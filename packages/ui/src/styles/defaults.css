@@ -423,4 +423,8 @@
   [role='button'][data-loading='true']:not(:disabled) {
     cursor: no-drop;
   }
+
+  html[dir='rtl'] input[dir='auto']:placeholder-shown {
+    direction: rtl;
+  }
 }
