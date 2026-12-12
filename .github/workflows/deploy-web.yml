@@ -23,9 +23,17 @@ jobs:
   deploy:
     name: Deploy Web
     runs-on: ubuntu-latest
+
     environment:
       name: production
       url: https://kito.bilazo.com
+
+    env:
+      SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+      SSH_USER: ${{ secrets.DEPLOY_USER }}
+      SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT || '22' }}
+      TARGET_DIR: /var/www/kito.bilazo.com/
+
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -55,21 +63,31 @@ jobs:
           test -f apps/web/dist/index.html
           ls -la apps/web/dist
 
+      - name: Validate deploy secrets
+        run: |
+          if [ -z "$SSH_HOST" ]; then echo "::error::DEPLOY_HOST is not set"; exit 1; fi
+          if [ -z "$SSH_USER" ]; then echo "::error::DEPLOY_USER is not set"; exit 1; fi
+          echo "Deploying to $SSH_USER@$SSH_HOST:$SSH_PORT -> $TARGET_DIR"
+
       - name: Setup SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
 
-      - name: Add server to known_hosts
+      - name: Test SSH connectivity
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          ssh-keyscan -p ${{ secrets.DEPLOY_SSH_PORT || 22 }} -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
+          # accept-new = اگر کلید ناشناخته بود، خودکار بپذیر؛ اگر تغییر کرده بود، رد کن
+          ssh -p "$SSH_PORT" \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=15 \
+            -o BatchMode=yes \
+            "$SSH_USER@$SSH_HOST" "echo Connected as \$(whoami) on \$(hostname)"
 
       - name: Deploy via rsync
         run: |
           rsync -avz --delete \
-            -e "ssh -p ${{ secrets.DEPLOY_SSH_PORT || 22 }}" \
+            -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15" \
             apps/web/dist/ \
-            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:/var/www/kito.bilazo.com/
+            "$SSH_USER@$SSH_HOST:$TARGET_DIR"
