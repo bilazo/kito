@@ -63,21 +63,6 @@ jobs:
           test -f apps/web/dist/index.html
           ls -la apps/web/dist
 
-      - name: Test SSH connectivity (debug)
-        run: |
-          echo "HOST=$SSH_HOST  PORT=$SSH_PORT  USER=$SSH_USER"
-          # DNS
-          getent hosts "$SSH_HOST" || echo "DNS failed"
-          # TCP handshake
-          timeout 15 bash -c "</dev/tcp/$SSH_HOST/$SSH_PORT" && echo "TCP OK" || echo "TCP FAIL"
-          # SSH verbose
-          ssh -vvv -p "$SSH_PORT" \
-            -o StrictHostKeyChecking=accept-new \
-            -o ConnectTimeout=15 \
-            -o BatchMode=yes \
-            "$SSH_USER@$SSH_HOST" "echo Connected" 2>&1 | tail -50
-        continue-on-error: true
-
       - name: Validate deploy secrets
         run: |
           if [ -z "$SSH_HOST" ]; then echo "::error::DEPLOY_HOST is not set"; exit 1; fi
